@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>Cotiza tu seguro · LY, Broker de Seguros</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#eef3f0;color:#17332a;min-height:100vh;display:flex;align-items:flex-start;justify-content:center;padding:24px 14px}
+.card{background:#fff;border-radius:18px;max-width:460px;width:100%;padding:26px 22px;box-shadow:0 10px 40px #1f5f4a22}
+h1{font-size:22px;margin:0 0 4px}.sub{color:#5c7068;font-size:14px;margin:0 0 18px}label{display:block;font-size:13px;font-weight:600;margin:12px 0 4px}
+input,select,textarea{width:100%;padding:11px 12px;border:1px solid #cfdbd5;border-radius:10px;font:inherit;background:#fff}textarea{resize:vertical}
+button{width:100%;margin-top:16px;padding:13px;border:0;border-radius:10px;background:#1f5f4a;color:#fff;font:inherit;font-weight:700;cursor:pointer}button[disabled]{opacity:.6;cursor:wait}
+.chk{display:flex;gap:10px;align-items:flex-start;font-weight:400;margin-top:14px;font-size:13px}.chk input{width:auto;margin-top:3px}
+details{font-size:12px;color:#5c7068;margin-top:8px}.ok{display:none;text-align:center;padding:10px 0}.ok h2{margin:8px 0}.err{color:#b3261e;font-size:13px;margin-top:10px;display:none}
+.hp{position:absolute;left:-9999px;opacity:0;height:0;width:0}small{color:#5c7068}
+</style></head><body><div class="card">
+<div id="formBox"><h1>Cotiza tu seguro</h1><p class="sub">LY, Broker de Seguros · Mérida, Yucatán. Déjanos tus datos y te contactamos con tu cotización.</p>
+<form id="f" novalidate>
+<label for="nombre">Nombre *</label><input id="nombre" autocomplete="name" maxlength="80" required>
+<label for="telefono">Teléfono / WhatsApp (10 dígitos) *</label><input id="telefono" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" required>
+<label for="correo">Correo (opcional)</label><input id="correo" type="email" autocomplete="email" maxlength="120">
+<label for="ramo">¿Qué quieres asegurar?</label><select id="ramo"><option>Autos</option><option>Gastos médicos</option><option>Vida</option><option>Hogar</option><option>Empresarial</option><option>Otros</option></select>
+<label for="mensaje">Cuéntanos más (opcional)</label><textarea id="mensaje" rows="3" maxlength="500" placeholder="Por ejemplo: marca, modelo y año de tu auto"></textarea>
+<div class="hp" aria-hidden="true"><label>No llenar<input id="web" tabindex="-1" autocomplete="off"></label></div>
+<label class="chk"><input type="checkbox" id="consent"><span>Acepto el aviso de privacidad y que LY, Broker de Seguros use mis datos para contactarme con mi cotización.</span></label>
+<details><summary>Aviso de privacidad (resumen)</summary><p>Responsable: LY, Broker de Seguros, Mérida, Yucatán. Usaremos tu nombre, teléfono y correo únicamente para contactarte y darte seguimiento a tu cotización de seguros. No vendemos tus datos. Para acceder, rectificar, cancelar u oponerte al uso de tus datos (derechos ARCO) escribe a contacto@lybro.com.mx.</p></details>
+<div class="err" id="err"></div><button id="btn" type="submit">Quiero mi cotización</button></form></div>
+<div class="ok" id="okBox"><h2>¡Gracias!</h2><p>Recibimos tus datos. En breve nos comunicaremos contigo.</p></div></div>
+<script>
+(function(){
+var FN='https://rizmpdhlfggiztbwwiwd.supabase.co/functions/v1/nuevo-prospecto';
+var O=['WhatsApp','Facebook','Instagram','Anuncio','Referido','Llamada','Sitio web','Tarjeta o QR','Otro'],origen='Sitio web';
+try{var q=new URLSearchParams(location.search).get('o');if(q){var m=O.find(function(x){return x.toLowerCase()===q.toLowerCase()});if(m)origen=m}}catch(e){}
+var f=document.getElementById('f'),err=document.getElementById('err'),btn=document.getElementById('btn');
+function show(t){err.textContent=t;err.style.display=t?'block':'none'}
+f.addEventListener('submit',function(e){e.preventDefault();show('');
+ var tel=document.getElementById('telefono').value.replace(/\D/g,'');
+ if(document.getElementById('nombre').value.trim().length<2)return show('Escribe tu nombre.');
+ if(tel.length<10)return show('Escribe tu teléfono a 10 dígitos.');
+ if(!document.getElementById('consent').checked)return show('Debes aceptar el aviso de privacidad.');
+ btn.disabled=true;btn.textContent='Enviando…';
+ fetch(FN,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({nombre:document.getElementById('nombre').value,telefono:tel,correo:document.getElementById('correo').value,ramo:document.getElementById('ramo').value,mensaje:document.getElementById('mensaje').value,web:document.getElementById('web').value,origen:origen,consentimiento:true})})
+ .then(function(r){return r.json().catch(function(){return {ok:false}}).then(function(j){return {s:r.status,j:j}})})
+ .then(function(x){if(x.j&&x.j.ok){document.getElementById('formBox').style.display='none';document.getElementById('okBox').style.display='block'}else{show((x.j&&x.j.error)||'No pudimos enviar tus datos. Intenta de nuevo.');btn.disabled=false;btn.textContent='Quiero mi cotización'}})
+ .catch(function(){show('Sin conexión. Intenta de nuevo.');btn.disabled=false;btn.textContent='Quiero mi cotización'})});
+})();
+</script></body></html>
